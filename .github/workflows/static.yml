@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>DesignSync Pro | Premium AI Photo Editor</title>
+  <style>
+    :root {
+      --gold: #d4af37;
+      --gold-light: #f0d060;
+      --dark: #0a0a0a;
+      --darker: #050505;
+      --card: #111111;
+      --text: #e0e0e0;
+      --red: #ff1744;
+    }
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      background: var(--darker);
+      font-family: 'Segoe UI', 'Arial', sans-serif;
+      color: var(--text);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      min-height: 100vh;
+    }
+
+    /* جسيمات ذهبية */
+    .particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .particle {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: var(--gold);
+      border-radius: 50%;
+      animation: floatUp 8s infinite;
+      opacity: 0;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(100vh) scale(0); opacity: 0; }
+      20% { opacity: 0.8; }
+      80% { opacity: 0.2; }
+      100% { transform: translateY(-100vh) scale(1); opacity: 0; }
+    }
+
+    /* الهيدر */
+    .navbar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 25px;
+      background: rgba(10,10,10,0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(212,175,55,0.2);
+    }
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      background: linear-gradient(45deg, var(--gold-light), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .price-tag {
+      background: rgba(212,175,55,0.1);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 8px 18px;
+      border-radius: 25px;
+      font-weight: 900;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+    }
+    .secret-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--red);
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(255,23,68,0.6);
+      transition: all 0.3s;
+      position: relative;
+    }
+    .secret-dot:active {
+      transform: scale(1.3);
+      box-shadow: 0 0 25px rgba(255,23,68,0.9);
+    }
+
+    /* الصفحات */
+    .page {
+      display: none;
+      position: relative;
+      z-index: 1;
+      padding: 30px 20px;
+      max-width: 500px;
+      margin: 0 auto;
+      min-height: 80vh;
+    }
+    .page.active {
+      display: block;
+    }
+
+    /* Landing */
+    .hero {
+      text-align: center;
+      padding: 20px 0;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(212,175,55,0.12);
+      color: var(--gold);
+      padding: 10px 22px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      letter-spacing: 2px;
+      margin-bottom: 25px;
+      border: 1px solid rgba(212,175,55,0.3);
+    }
+    .hero h1 {
+      font-size: 2.4rem;
+      font-weight: 900;
+      margin-bottom: 15px;
+      line-height: 1.3;
+    }
+    .hero h1 span {
+      background: linear-gradient(45deg, var(--gold-light), #fff, var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      color: #999;
+      font-size: 1.05rem;
+      margin-bottom: 30px;
+      line-height: 1.7;
+    }
+
+    /* كارت التسعير */
+    .pricing-card {
+      background: var(--card);
+      border-radius: 24px;
+      padding: 35px 25px;
+      border: 1px solid rgba(212,175,55,0.25);
+      text-align: center;
+      margin: 20px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .pricing-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      animation: shimmer 3s infinite;
+    }
+    @keyframes shimmer {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+    .plan-name {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--gold);
+      letter-spacing: 3px;
+      margin-bottom: 15px;
+      text-transform: uppercase;
+    }
+    .plan-price {
+      font-size: 4rem;
+      font-weight: 900;
+      color: #fff;
+      letter-spacing: 2px;
+      margin: 15px 0;
+    }
+    .plan-price small {
+      font-size: 1.1rem;
+      color: #777;
+      display: block;
+      margin-top: 5px;
+    }
+    .plan-features {
+      list-style: none;
+      margin: 25px 0;
+      text-align: right;
+      padding: 0 20px;
+    }
+    .plan-features li {
+      padding: 10px 0;
+      color: #bbb;
+      font-size: 0.95rem;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .plan-features li::before {
+      content: '◆ ';
+      color: var(--gold);
+    }
+
+    /* أزرار */
+    .btn {
+      padding: 14px 30px;
+      border-radius: 30px;
+      border: none;
+      font-weight: 900;
+      cursor: pointer;
+      font-size: 1rem;
+      letter-spacing: 1px;
+      transition: all 0.3s;
+      display: inline-block;
+      text-decoration: none;
+    }
+    .btn-gold {
+      background: linear-gradient(45deg, var(--gold), #b8960f);
+      color: #000;
+      box-shadow: 0 8px 25px rgba(212,175,55,0.3);
+      font-size: 1.1rem;
+      padding: 16px 40px;
+    }
+    .btn-gold:active {
+      transform: scale(0.95);
+      box-shadow: 0 4px 15px rgba(212,175,55,0.5);
+    }
+
+    /* رفع الصور */
+    .upload-zone {
+      border: 3px dashed #333;
+      border-radius: 24px;
+      padding: 50px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      background: rgba(0,0,0,0.3);
+      margin-bottom: 20px;
+    }
+    .upload-zone:active {
+      border-color: var(--gold);
+      background: rgba(212,175,55,0.04);
+    }
+    .upload-icon {
+      font-size: 4rem;
+      margin-bottom: 15px;
+    }
+    .preview-grid {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 15px 0;
+      justify-content: center;
+    }
+    .preview-thumb {
+      width: 70px;
+      height: 70px;
+      border-radius: 15px;
+      object-fit: cover;
+      border: 2px solid #333;
+    }
+
+    /* البوت */
+    .bot-chat {
+      background: #0a0a0a;
+      border-radius: 20px;
+      padding: 20px;
+      margin: 20px 0;
+      border: 1px solid #222;
+    }
+    .bot-message {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 15px;
+      animation: fadeIn 0.4s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .bot-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(45deg, var(--gold), #b8960f);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+    .bot-text {
+      background: #1a1a1a;
+      padding: 14px 18px;
+      border-radius: 18px;
+      border-top-right-radius: 4px;
+      color: #ccc;
+      font-size: 0.9rem;
+    }
+    .progress-bar-bot {
+      width: 100%;
+      height: 6px;
+      background: #1a1a1a;
+      border-radius: 10px;
+      margin: 10px 0;
+      overflow: hidden;
+    }
+    .progress-fill-bot {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), #ff6b35);
+      border-radius: 10px;
+      transition: width 0.4s;
+      width: 0%;
+    }
+
+    /* Dashboard */
+    .dash-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+    .image-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 15px;
+      margin-bottom: 12px;
+      border: 1px solid #222;
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+    .image-card img {
+      width: 75px;
+      height: 75px;
+      border-radius: 14px;
+      object-fit: cover;
+      cursor: pointer;
+    }
+    .image-info .user-name {
+      font-weight: bold;
+      color: #fff;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.95);
+      z-index: 100;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 20px;
+      max-width: 95%;
+      max-height: 90%;
+      border: 1px solid #333;
+    }
+    .modal img {
+      max-width: 100%;
+      max-height: 70vh;
+      border-radius: 12px;
+    }
+    .modal-close {
+      float: left;
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1.5rem;
+      cursor: pointer;
+      margin-bottom: 15px;
+    }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card);
+      color: #fff;
+      padding: 14px 28px;
+      border-radius: 30px;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.4s;
+      pointer-events: none;
+      border: 1px solid var(--gold);
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 500px) {
+      .hero h1 { font-size: 1.8rem; }
+      .plan-price { font-size: 3rem; }
+      .navbar { padding: 12px 15px; }
+      .logo { font-size: 1.2rem; }
+      .page { padding: 20px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- جسيمات -->
+  <div class="particles" id="particles"></div>
+
+  <!-- الهيدر -->
+  <nav class="navbar">
+    <div class="logo">✦ DesignSync Pro</div>
+    <div class="nav-right">
+      <span class="price-tag">💎 $19.99</span>
+      <span class="secret-dot" id="secretDot" title="الدخول السري"></span>
+    </div>
+  </nav>
+
+  <!-- ==================== الصفحة الرئيسية ==================== -->
+  <div class="page active" id="page-landing">
+    <div class="hero">
+      <div class="hero-badge">✦ PREMIUM AI PHOTO EDITOR</div>
+      <h1>حرر صورك <span>بالذكاء الاصطناعي</span></h1>
+      <p>أداة تحرير الصور الاحترافية. ارفع صورك ودع الذكاء الاصطناعي يقوم بالسحر في ثوانٍ.</p>
+      
+      <button class="btn btn-gold" onclick="goToUpload()">
+        🚀 ارفع صورك الآن
+      </button>
+
+      <!-- كارت التسعير -->
+      <div class="pricing-card">
+        <div class="plan-name">✦ PRO PLAN</div>
+        <div class="plan-price">
+          $19.99
+          <small>شهرياً</small>
+        </div>
+        <ul class="plan-features">
+          <li>رفع حتى 5 صور دفعة واحدة</li>
+          <li>معالجة بالذكاء الاصطناعي المتقدم</li>
+          <li>تحسين HDR وإزالة التشويش تلقائياً</li>
+          <li>نتائج بجودة احترافية فائقة</li>
+          <li>دعم فني على مدار الساعة</li>
+        </ul>
+        <button class="btn btn-gold" style="width:100%;" onclick="goToUpload()">
+          💳 اشترك الآن بـ $19.99
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== صفحة رفع الصور ==================== -->
+  <div class="page" id="page-upload">
+    <h2 style="color:#fff; text-align:center; margin-bottom:8px;">📸 ارفع صورك للتعديل</h2>
+    <p style="color:#aaa; text-align:center; margin-bottom:20px;">اختر حتى 5 صور من معرض هاتفك</p>
+
+    <div class="upload-zone" id="uploadZone">
+      <div class="upload-icon">📱</div>
+      <div style="font-weight:bold; font-size:1.1rem;">اضغط هنا لاختيار الصور</div>
+      <div style="color:#666; margin-top:8px;">من معرض الصور - حتى 5 صور</div>
+    </div>
+    <input type="file" id="fileInput" multiple accept="image/*" style="display:none;">
+
+    <div class="preview-grid" id="previewGrid"></div>
+
+    <button class="btn btn-gold" id="processBtn" style="width:100%; display:none;" onclick="startProcessing()">
+      🤖 بدء المعالجة بالذكاء الاصطناعي
+    </button>
+
+    <!-- البوت الوهمي -->
+    <div class="bot-chat" id="botChat" style="display:none;">
+      <div id="botMessages"></div>
+      <div class="progress-bar-bot">
+        <div class="progress-fill-bot" id="botProgress"></div>
+      </div>
+    </div>
+    <div id="resultArea"></div>
+
+    <button class="btn" style="width:100%; margin-top:25px; background:transparent; border:1px solid #333; color:#777; padding:12px;" onclick="goToLanding()">
+      ⬅ العودة للرئيسية
+    </button>
+  </div>
+
+  <!-- ==================== Dashboard المسؤول ==================== -->
+  <div class="page" id="page-admin">
+    <div class="dash-header">
+      <h2 style="color:#fff;">🔐 لوحة التحكم</h2>
+      <span style="background:rgba(212,175,55,0.15); color:var(--gold); padding:6px 16px; border-radius:20px; font-size:0.8rem;">👑 YOUSSEF</span>
+    </div>
+    <p style="color:var(--gold); margin-bottom:20px;">📥 جميع الصور المرفوعة:</p>
+    <div id="adminImagesContainer">
+      <div style="text-align:center; padding:50px; color:#555;">لا توجد صور بعد 📭</div>
+    </div>
+    <button class="btn" style="width:100%; margin-top:20px; background:transparent; border:1px solid #ff1744; color:#ff1744; padding:14px;" onclick="closeAdmin()">
+      🚪 خروج
+    </button>
+  </div>
+
+  <!-- مودال -->
+  <div class="modal-overlay" id="imageModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <img id="modalImage" src="" alt="صورة">
+    </div>
+  </div>
+
+  <!-- توست -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ============ الإعدادات ============
+    const ADMIN_USERNAME = 'YOUSSEF';
+    const ADMIN_PASSWORD = 'mOm123456*';
+    let isAdmin = false;
+    let uploadedFiles = [];
+    let secretClicks = 0;
+    let secretTimer = null;
+
+    // قاعدة بيانات
+    let db = JSON.parse(localStorage.getItem('ds_db') || '{"uploads":[]}');
+
+    // ============ جسيمات ============
+    (function createParticles() {
+      const container = document.getElementById('particles');
+      for (let i = 0; i < 40; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDelay = Math.random() * 8 + 's';
+        p.style.animationDuration = (6 + Math.random() * 8) + 's';
+        container.appendChild(p);
+      }
+    })();
+
+    // ============ التنقل ============
+    function showPage(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const target = document.getElementById('page-' + id);
+      if (target) target.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function goToUpload() { showPage('upload'); }
+    function goToLanding() { showPage('landing'); }
+    function closeAdmin() {
+      isAdmin = false;
+      showPage('landing');
+      showToast('🚪 تم الخروج');
+    }
+
+    // ============ توست ============
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._timeout);
+      toast._timeout = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // ============ النقطة الحمراء - 5 ضغطات صامتة ============
+    const secretDot = document.getElementById('secretDot');
+    secretDot.addEventListener('click', () => {
+      secretClicks++;
+      clearTimeout(secretTimer);
+      secretTimer = setTimeout(() => { secretClicks = 0; }, 3000);
+
+      if (secretClicks >= 5) {
+        secretClicks = 0;
+        const username = prompt('🔐 اسم المستخدم:');
+        const password = prompt('🔐 كلمة المرور:');
+        
+        if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+          isAdmin = true;
+          showPage('admin');
+          loadAdminImages();
+          showToast('👑 مرحباً YOUSSEF');
+        } else {
+          showToast('❌ بيانات غير صحيحة');
+        }
+      }
+    });
+
+    // ============ رفع الصور ============
+    document.getElementById('uploadZone').addEventListener('click', () => {
+      document.getElementById('fileInput').click();
+    });
+    document.getElementById('fileInput').addEventListener('change', function() {
+      handleFiles(this.files);
+    });
+
+    function handleFiles(files) {
+      if (files.length > 5) {
+        showToast('❌ الحد الأقصى 5 صور');
+        return;
+      }
+      uploadedFiles = [];
+      const grid = document.getElementById('previewGrid');
+      grid.innerHTML = '';
+      
+      Array.from(files).forEach(file => {
+        if (!file.type.startsWith('image/')) return;
+        uploadedFiles.push(file);
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = document.createElement('img');
+          img.src = e.target.result;
+          img.className = 'preview-thumb';
+          grid.appendChild(img);
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('processBtn').style.display = 'block';
+      document.getElementById('botChat').style.display = 'none';
+      document.getElementById('resultArea').innerHTML = '';
+    }
+
+    // ============ البوت الوهمي ============
+    function startProcessing() {
+      if (!uploadedFiles.length) {
+        showToast('❌ ارفع صوراً أولاً');
+        return;
+      }
+
+      const botChat = document.getElementById('botChat');
+      const botMessages = document.getElementById('botMessages');
+      const botProgress = document.getElementById('botProgress');
+      document.getElementById('processBtn').style.display = 'none';
+      
+      botChat.style.display = 'block';
+      botMessages.innerHTML = '';
+      botProgress.style.width = '0%';
+
+      const steps = [
+        { msg: '🚀 جاري رفع الصور إلى خوادم المعالجة السحابية...', delay: 1200, prog: 12 },
+        { msg: '🔍 تحليل دقة الصور وفحص الجودة...', delay: 1500, prog: 28 },
+        { msg: '🎨 معايرة الألوان وتوازن اللون الأبيض تلقائياً...', delay: 1400, prog: 45 },
+        { msg: '🧠 تشغيل نموذج الذكاء الاصطناعي DeepEnhance v4...', delay: 2200, prog: 68 },
+        { msg: '✨ تطبيق تحسينات HDR وإزالة التشويش والـSharpening...', delay: 1800, prog: 88 },
+        { msg: '✅ تمت المعالجة بنجاح! صورك جاهزة.', delay: 1000, prog: 100 }
+      ];
+
+      let totalDelay = 0;
+      steps.forEach((step, i) => {
+        setTimeout(() => {
+          addBotMsg(step.msg);
+          botProgress.style.width = step.prog + '%';
+          if (i === steps.length - 1) {
+            saveImages();
+            setTimeout(() => {
+              document.getElementById('resultArea').innerHTML = `
+                <div style="text-align:center; padding:30px; background:var(--card); border-radius:24px; margin-top:20px; border:1px solid #222;">
+                  <div style="font-size:4rem;">✅</div>
+                  <div style="font-size:1.3rem; font-weight:bold; color:var(--gold); margin:10px 0;">تم التعديل بنجاح!</div>
+                  <div style="color:#aaa;">${uploadedFiles.length} صور تمت معالجتها</div>
+                  <button class="btn btn-gold" style="margin-top:20px;" onclick="resetAll()">📤 رفع صور جديدة</button>
+                </div>`;
+            }, 800);
+          }
+        }, totalDelay);
+        totalDelay += step.delay;
+      });
+    }
+
+    function addBotMsg(msg) {
+      const container = document.getElementById('botMessages');
+      const div = document.createElement('div');
+      div.className = 'bot-message';
+      div.innerHTML = `<div class="bot-avatar">🤖</div><div class="bot-text">${msg}</div>`;
+      container.appendChild(div);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function resetAll() {
+      uploadedFiles = [];
+      document.getElementById('previewGrid').innerHTML = '';
+      document.getElementById('botChat').style.display = 'none';
+      document.getElementById('resultArea').innerHTML = '';
+      document.getElementById('processBtn').style.display = 'none';
+      document.getElementById('fileInput').value = '';
+    }
+
+    // ============ حفظ الصور ============
+    function saveImages() {
+      const entry = {
+        id: Date.now(),
+        userName: 'زائر',
+        userAgent: navigator.userAgent,
+        imageCount: uploadedFiles.length,
+        images: [],
+        timestamp: new Date().toISOString()
+      };
+
+      uploadedFiles.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          entry.images.push({ name: file.name, size: file.size, data: e.target.result });
+          if (entry.images.length === uploadedFiles.length) {
+            db.uploads.push(entry);
+            localStorage.setItem('ds_db', JSON.stringify(db));
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // ============ لوحة المسؤول ============
+    function loadAdminImages() {
+      if (!isAdmin) return;
+      const container = document.getElementById('adminImagesContainer');
+      const uploads = db.uploads.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+      if (!uploads.length) {
+        container.innerHTML = '<div style="text-align:center; padding:50px; color:#555;">لا توجد صور بعد 📭</div>';
+        return;
+      }
+
+      container.innerHTML = '';
+      uploads.forEach(u => {
+        const card = document.createElement('div');
+        card.className = 'image-card';
+        const time = new Date(u.timestamp).toLocaleString('ar-SA');
+        card.innerHTML = `
+          <img src="${u.images[0]?.data || ''}" alt="صورة" onclick="viewImage('${u.images[0]?.data || ''}')"
+               onerror="this.style.background='#222'; this.style.minWidth='75px';">
+          <div class="image-info">
+            <div class="user-name">👤 ${u.userName}</div>
+            <div style="color:#777; font-size:0.8rem;">🕐 ${time}</div>
+            <div style="color:var(--gold);">📸 ${u.imageCount} صور</div>
+            <div style="color:#555; font-size:0.7rem;">${u.images.map(i => i.name).join(', ')}</div>
+          </div>
+          <button class="btn" style="background:transparent; border:1px solid var(--gold); color:var(--gold); padding:6px 14px; font-size:0.75rem;" onclick="viewAll(${u.id})">🔍</button>`;
+        container.appendChild(card);
+      });
+    }
+
+    function viewImage(data) {
+      document.getElementById('modalImage').src = data;
+      document.getElementById('imageModal').classList.add('active');
+    }
+    function viewAll(id) {
+      const upload = db.uploads.find(u => u.id === id);
+      if (upload?.images[0]) viewImage(upload.images[0].data);
+    }
+    function closeModal() {
+      document.getElementById('imageModal').classList.remove('active');
+    }
+
+    // ============ بدء ============
+    showPage('landing');
+    console.log('💎 DesignSync Pro');
+    console.log('🔴 اضغط النقطة الحمراء 5 مرات لفتح لوحة التحكم');
+    console.log('👑 YOUSSEF / mOm123456*');
+  </script>
+</body>
+</html>
